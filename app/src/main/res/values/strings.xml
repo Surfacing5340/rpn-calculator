@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RPN Calculator</string>
+
+    <!-- Secondary display: the three lower stack levels. -->
+    <string name="stack_levels">Y %1$s\nZ %2$s\nT %3$s</string>
+
+    <!-- Status line indicators. -->
+    <string name="flag_store">STO _</string>
+    <string name="flag_recall">RCL _</string>
+    <string name="flag_typing">▶ typing</string>
+    <string name="flag_registers">R0–R9 set</string>
+    <string name="flag_separator">"  "</string>
+</resources>

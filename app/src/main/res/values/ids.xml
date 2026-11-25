@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="display" type="id" />
+    <item name="stack_levels" type="id" />
+    <item name="flags" type="id" />
+</resources>

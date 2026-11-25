@@ -1,0 +1,154 @@
+/*
+ * Copyright (C) 2026 RPN Calculator contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+package io.github.rpncalc
+
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Drives the real activity: the keypad is built programmatically, so these tests are the only
+ * thing that proves the UI inflates and that keys are wired to the engine.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class MainActivityTest {
+
+    private fun launch(): MainActivity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+
+    private fun MainActivity.display(): String =
+        findViewById<TextView>(R.id.display).text.toString()
+
+    /** Finds the key whose label matches, searching the whole view tree. */
+    private fun MainActivity.key(label: String): Button {
+        val found = mutableListOf<Button>()
+        fun walk(v: View) {
+            if (v is Button && v.text.toString() == label) found.add(v)
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(window.decorView)
+        assertEquals("expected exactly one key labelled '$label'", 1, found.size)
+        return found[0]
+    }
+
+    private fun MainActivity.press(vararg labels: String) {
+        labels.forEach { key(it).performClick() }
+    }
+
+    @Test
+    fun keypadIsBuilt() {
+        val a = launch()
+        assertEquals("0", a.display())
+        // 33 keys: 35 grid cells minus the two extra rows covered by ENTER.
+        val buttons = mutableListOf<Button>()
+        fun walk(v: View) {
+            if (v is Button) buttons.add(v)
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(a.window.decorView)
+        assertEquals(33, buttons.size)
+    }
+
+    @Test
+    fun additionThroughUi() {
+        val a = launch()
+        a.press("2", "ENTER", "3", "+")
+        assertEquals("5", a.display())
+    }
+
+    @Test
+    fun chainedCalculationThroughUi() {
+        val a = launch()
+        a.press("2", "ENTER", "3", "+", "4", "×")
+        assertEquals("20", a.display())
+    }
+
+    @Test
+    fun divisionThroughUi() {
+        val a = launch()
+        a.press("1", "2", "ENTER", "3", "÷")
+        assertEquals("4", a.display())
+    }
+
+    @Test
+    fun squareRootKey() {
+        val a = launch()
+        a.press("9", "√x")
+        assertEquals("3", a.display())
+    }
+
+    @Test
+    fun divideByZeroShowsError() {
+        val a = launch()
+        a.press("1", "ENTER", "0", "÷")
+        assertEquals("Error", a.display())
+    }
+
+    @Test
+    fun storeAndRecallThroughUi() {
+        val a = launch()
+        a.press("4", "2", "STO", "3", "CLx")
+        assertEquals("0", a.display())
+        a.press("RCL", "3")
+        assertEquals("42", a.display())
+    }
+
+    @Test
+    fun stackLevelsAreShown() {
+        val a = launch()
+        a.press("2", "ENTER", "3")
+        val stack = a.findViewById<TextView>(R.id.stack_levels).text.toString()
+        assertEquals("Y 2\nZ 0\nT 0", stack)
+    }
+
+    @Test
+    fun financialKeysStoreAndSolve() {
+        val a = launch()
+        a.press("1", "0", "0", "0", "PV", "5", "i", "1", "0", "n", "0", "PMT", "FV")
+        assertEquals("-1628.894627", a.display())
+    }
+
+    @Test
+    fun stateSurvivesRestart() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        controller.get().press("7", "ENTER", "8", "+")
+        controller.pause() // writes the stack to preferences
+
+        val b = launch()
+        assertEquals("15", b.display())
+    }
+
+    @Test
+    fun everyKeyHasContentDescription() {
+        val a = launch()
+        val buttons = mutableListOf<Button>()
+        fun walk(v: View) {
+            if (v is Button) buttons.add(v)
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(a.window.decorView)
+        buttons.forEach { assertNotNull("missing contentDescription for ${it.text}", it.contentDescription) }
+    }
+}

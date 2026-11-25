@@ -1,0 +1,26 @@
+RPN Calculator is a pocket calculator that works the way Hewlett-Packard's classic financial calculators do: you enter numbers, push them onto a stack, and then press an operator.
+
+No equals key, no parentheses, no order-of-operation surprises. Every result stays on the stack, ready for the next step, and the LAST X register lets you recover the number you just consumed.
+
+STACK
+Four registers, X, Y, Z and T. The display shows the value of X, with the three lower levels kept in view so you always know what is underneath.
+- ENTER duplicates X into Y
+- x*y swaps the two top registers
+- R(down arrow) rolls the stack down
+- LSTx recalls the value used by the previous operation
+- CLx clears X
+
+ARITHMETIC AND MATH
+Addition, subtraction, multiplication and division; square root; reciprocal; y to the power x; percent, delta percent and percent of total, with the HP conventions for how each one treats the stack.
+
+MEMORY
+Ten registers, addressed 0 to 9. Press STO then a digit to store X, or RCL then a digit to recall a register onto the stack.
+
+TIME VALUE OF MONEY
+The five financial keys: n (number of periods), i (interest rate per period, in percent), PV (present value), PMT (payment) and FV (future value).
+Type an amount and press a key to store it. Press a key without typing a number and the calculator solves for that variable, including a numerical solve for the interest rate. Payments are assumed to be at the end of each period, and cash flows follow the usual sign convention: money received and money paid have opposite signs.
+
+PRIVACY
+The app requests no permissions, contains no advertising, no analytics and no network code. Your stack, registers and financial values are stored only in the app's own private settings, so a calculation is still on screen when you come back to it.
+
+The app is free software under the GNU General Public License v3 or later, and it is built from source by F-Droid.

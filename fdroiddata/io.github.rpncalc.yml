@@ -1,0 +1,32 @@
+# Metadata for the official F-Droid repository (fdroiddata).
+#
+# This file is NOT part of the app. It is the recipe that goes into a merge request
+# against https://gitlab.com/fdroid/fdroiddata as metadata/io.github.rpncalc.yml.
+# Replace YOUR_GITHUB_USER (and the author fields) before submitting.
+#
+# See PUBLISHING.md for the step-by-step process.
+
+Categories:
+  - Calculator
+License: GPL-3.0-or-later
+AuthorName: YOUR_NAME
+AuthorEmail: YOUR_EMAIL
+SourceCode: https://github.com/YOUR_GITHUB_USER/rpn-calculator
+IssueTracker: https://github.com/YOUR_GITHUB_USER/rpn-calculator/issues
+Changelog: https://github.com/YOUR_GITHUB_USER/rpn-calculator/releases
+
+RepoType: git
+Repo: https://github.com/YOUR_GITHUB_USER/rpn-calculator.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1
