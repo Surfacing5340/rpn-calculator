@@ -20,7 +20,7 @@ accounts: creating the public repository, pushing it, and opening the merge requ
 - Package `io.github.rpncalc` — change `namespace` and `applicationId` in `app/build.gradle.kts`
   and rename the source directory `app/src/main/java/io/github/rpncalc/` if it collides with an
   existing app. Check with a search on f-droid.org first.
-- Fill in `AuthorName`/`AuthorEmail` in `fdroiddata/io.github.rpncalc.yml`.
+- The author name and email in `fdroiddata/io.github.rpncalc.yml` are already set to `bob_bobson` / `bob@bob.com`; change them there if you want something else (the email is public in the listing).
 
 ## 2. Publish the source on GitHub
 
@@ -31,7 +31,7 @@ cd rpn-calculator
 git init -b main
 git add .
 git commit -m "RPN Calculator 1.0.0"
-git remote add origin git@github.com:YOUR_GITHUB_USER/rpn-calculator.git
+git remote add origin git@github.com:Surfacing5340/rpn-calculator.git
 git push -u origin main
 git tag -a v1.0.0 -m "1.0.0"
 git push origin v1.0.0

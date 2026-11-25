@@ -2,21 +2,20 @@
 #
 # This file is NOT part of the app. It is the recipe that goes into a merge request
 # against https://gitlab.com/fdroid/fdroiddata as metadata/io.github.rpncalc.yml.
-# Replace YOUR_GITHUB_USER (and the author fields) before submitting.
 #
 # See PUBLISHING.md for the step-by-step process.
 
 Categories:
   - Calculator
 License: GPL-3.0-or-later
-AuthorName: YOUR_NAME
-AuthorEmail: YOUR_EMAIL
-SourceCode: https://github.com/YOUR_GITHUB_USER/rpn-calculator
-IssueTracker: https://github.com/YOUR_GITHUB_USER/rpn-calculator/issues
-Changelog: https://github.com/YOUR_GITHUB_USER/rpn-calculator/releases
+AuthorName: bob_bobson
+AuthorEmail: bob@bob.com
+SourceCode: https://github.com/Surfacing5340/rpn-calculator
+IssueTracker: https://github.com/Surfacing5340/rpn-calculator/issues
+Changelog: https://github.com/Surfacing5340/rpn-calculator/releases
 
 RepoType: git
-Repo: https://github.com/YOUR_GITHUB_USER/rpn-calculator.git
+Repo: https://github.com/Surfacing5340/rpn-calculator.git
 
 Builds:
   - versionName: 1.0.0
