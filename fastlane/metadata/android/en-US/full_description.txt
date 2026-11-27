@@ -3,7 +3,7 @@ RPN Calculator is a pocket calculator that works the way Hewlett-Packard's class
 No equals key, no parentheses, no order-of-operation surprises. Every result stays on the stack, ready for the next step, and the LAST X register lets you recover the number you just consumed.
 
 STACK
-Four registers, X, Y, Z and T. The display shows the value of X, with the three lower levels kept in view so you always know what is underneath.
+Four registers, X, Y, Z and T. The display shows one value at a time: the number you are typing, or the result of the last operation.
 - ENTER duplicates X into Y
 - x*y swaps the two top registers
 - R(down arrow) rolls the stack down

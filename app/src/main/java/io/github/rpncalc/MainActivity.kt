@@ -37,7 +37,6 @@ class MainActivity : Activity() {
 
     private lateinit var engine: RpnEngine
     private lateinit var tvDisplay: TextView
-    private lateinit var tvStack: TextView
     private lateinit var tvFlags: TextView
 
     private val prefs by lazy { getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
@@ -80,15 +79,6 @@ class MainActivity : Activity() {
             gravity = Gravity.START
         }
 
-        tvStack = TextView(this).apply {
-            id = R.id.stack_levels
-            setTextColor(Color.parseColor("#4E6E88"))
-            textSize = 14f
-            typeface = Typeface.MONOSPACE
-            gravity = Gravity.END
-            maxLines = 3
-        }
-
         tvDisplay = TextView(this).apply {
             id = R.id.display
             setTextColor(Color.parseColor("#E8F1F8"))
@@ -108,7 +98,6 @@ class MainActivity : Activity() {
         }
 
         screen.addView(tvFlags, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        screen.addView(tvStack, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         screen.addView(tvDisplay, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(4f)
             bottomMargin = dp(6f)
@@ -214,20 +203,17 @@ class MainActivity : Activity() {
         tvDisplay.text = if (err != null) "Error" else engine.display()
         tvDisplay.setTextColor(Color.parseColor(if (err != null) "#FF8A65" else "#E8F1F8"))
 
-        val y = RpnEngine.format(engine.y())
-        val z = RpnEngine.format(engine.z())
-        val t = RpnEngine.format(engine.t())
-        tvStack.text = getString(R.string.stack_levels, y, z, t)
-
-        val flags = mutableListOf<String>()
-        when (engine.pending) {
-            RpnEngine.Pending.STO -> flags.add(getString(R.string.flag_store))
-            RpnEngine.Pending.RCL -> flags.add(getString(R.string.flag_recall))
-            RpnEngine.Pending.NONE -> Unit
+        // The top of the screen shows only the value being entered or the result.
+        // The single exception is a modal prompt (STO/RCL waiting for a digit) or an
+        // error message, both of which are hidden again as soon as they no longer apply.
+        val prompt = when (engine.pending) {
+            RpnEngine.Pending.STO -> getString(R.string.flag_store)
+            RpnEngine.Pending.RCL -> getString(R.string.flag_recall)
+            RpnEngine.Pending.NONE -> null
         }
-        if (engine.entering) flags.add(getString(R.string.flag_typing))
-        if (engine.registers.any { it != 0.0 }) flags.add(getString(R.string.flag_registers))
-        tvFlags.text = if (err != null) err else flags.joinToString(getString(R.string.flag_separator))
+        val line = err ?: prompt
+        tvFlags.text = line ?: ""
+        tvFlags.visibility = if (line == null) View.GONE else View.VISIBLE
     }
 
     // ------------------------------------------------------------------ state

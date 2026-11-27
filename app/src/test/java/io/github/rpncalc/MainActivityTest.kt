@@ -22,6 +22,7 @@ import android.widget.Button
 import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -116,11 +117,31 @@ class MainActivityTest {
     }
 
     @Test
-    fun stackLevelsAreShown() {
+    fun topOfScreenShowsOnlyTheValue() {
         val a = launch()
         a.press("2", "ENTER", "3")
-        val stack = a.findViewById<TextView>(R.id.stack_levels).text.toString()
-        assertEquals("Y 2\nZ 0\nT 0", stack)
+        assertEquals("3", a.display())
+        // No stack-level readout and no register indicator line.
+        assertEquals(View.GONE, a.findViewById<View>(R.id.flags).visibility)
+        val texts = mutableListOf<String>()
+        fun walk(v: View) {
+            if (v is TextView) texts.add(v.text.toString())
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(a.window.decorView)
+        assertTrue("no Y/Z/T readout expected, found: $texts", texts.none { it.startsWith("Y ") || it.contains("R0–R9") })
+    }
+
+    @Test
+    fun promptOnlyShowsWhileStoIsWaiting() {
+        val a = launch()
+        a.press("4", "2")
+        assertEquals(View.GONE, a.findViewById<View>(R.id.flags).visibility)
+        a.press("STO")
+        assertEquals(View.VISIBLE, a.findViewById<View>(R.id.flags).visibility)
+        assertEquals("STO _", a.findViewById<TextView>(R.id.flags).text.toString())
+        a.press("3")
+        assertEquals(View.GONE, a.findViewById<View>(R.id.flags).visibility)
     }
 
     @Test
