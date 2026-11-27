@@ -122,7 +122,7 @@ class MainActivityTest {
         a.press("2", "ENTER", "3")
         assertEquals("3", a.display())
         // No stack-level readout and no register indicator line.
-        assertEquals(View.GONE, a.findViewById<View>(R.id.flags).visibility)
+        assertEquals(View.INVISIBLE, a.findViewById<View>(R.id.flags).visibility)
         val texts = mutableListOf<String>()
         fun walk(v: View) {
             if (v is TextView) texts.add(v.text.toString())
@@ -136,12 +136,12 @@ class MainActivityTest {
     fun promptOnlyShowsWhileStoIsWaiting() {
         val a = launch()
         a.press("4", "2")
-        assertEquals(View.GONE, a.findViewById<View>(R.id.flags).visibility)
+        assertEquals(View.INVISIBLE, a.findViewById<View>(R.id.flags).visibility)
         a.press("STO")
         assertEquals(View.VISIBLE, a.findViewById<View>(R.id.flags).visibility)
         assertEquals("STO _", a.findViewById<TextView>(R.id.flags).text.toString())
         a.press("3")
-        assertEquals(View.GONE, a.findViewById<View>(R.id.flags).visibility)
+        assertEquals(View.INVISIBLE, a.findViewById<View>(R.id.flags).visibility)
     }
 
     @Test
@@ -159,6 +159,29 @@ class MainActivityTest {
 
         val b = launch()
         assertEquals("15", b.display())
+    }
+
+
+    /**
+     * The display must claim the space the old Y/Z/T readout occupied, leaving the keypad
+     * (which has weight 1) at its original key height rather than letting the keys grow.
+     */
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
+    fun displayPanelGrowsButKeysKeepTheirSize() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        controller.visible()
+        val a = controller.get()
+
+        val pxPerDp = a.resources.displayMetrics.density
+        val displayHeightDp = a.findViewById<View>(R.id.display).height / pxPerDp
+        val keyHeightDp = a.key("7").height / pxPerDp
+
+        // The panel now occupies the space the Y/Z/T readout used to take.
+        assertEquals(52f, displayHeightDp, 1f)
+        // 104.67dp is the key height measured from the 1.0.0 build on this same
+        // 411x891dp screen, i.e. the keys must be back to exactly their original size.
+        assertEquals(104.67f, keyHeightDp, 0.5f)
     }
 
     @Test

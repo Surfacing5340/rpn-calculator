@@ -73,6 +73,7 @@ class MainActivity : Activity() {
 
         tvFlags = TextView(this).apply {
             id = R.id.flags
+            visibility = View.INVISIBLE
             setTextColor(Color.parseColor("#5C7A94"))
             textSize = 12f
             typeface = Typeface.MONOSPACE
@@ -83,12 +84,12 @@ class MainActivity : Activity() {
             id = R.id.display
             setTextColor(Color.parseColor("#E8F1F8"))
             typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-            gravity = Gravity.END
+            gravity = Gravity.BOTTOM or Gravity.END
             maxLines = 1
             if (Build.VERSION.SDK_INT >= 26) {
-                setAutoSizeTextTypeUniformWithConfiguration(18, 52, 2, TypedValue.COMPLEX_UNIT_SP)
+                setAutoSizeTextTypeUniformWithConfiguration(24, 88, 2, TypedValue.COMPLEX_UNIT_SP)
             } else {
-                textSize = 36f
+                textSize = 48f
             }
             setOnLongClickListener {
                 engine.clx()
@@ -98,8 +99,10 @@ class MainActivity : Activity() {
         }
 
         screen.addView(tvFlags, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        screen.addView(tvDisplay, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            topMargin = dp(4f)
+        // The panel takes the height the removed Y/Z/T readout used to occupy, so the
+        // keypad keeps its original key size while the number itself gets bigger.
+        screen.addView(tvDisplay, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52f)).apply {
+            topMargin = dp(2f)
             bottomMargin = dp(6f)
         })
 
@@ -213,7 +216,8 @@ class MainActivity : Activity() {
         }
         val line = err ?: prompt
         tvFlags.text = line ?: ""
-        tvFlags.visibility = if (line == null) View.GONE else View.VISIBLE
+        // INVISIBLE, not GONE: the line keeps its height so the keypad never shifts.
+        tvFlags.visibility = if (line == null) View.INVISIBLE else View.VISIBLE
     }
 
     // ------------------------------------------------------------------ state
