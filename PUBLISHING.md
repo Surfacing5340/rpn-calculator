@@ -20,7 +20,7 @@ accounts: creating the public repository, pushing it, and opening the merge requ
 - Package `io.github.rpncalc` — change `namespace` and `applicationId` in `app/build.gradle.kts`
   and rename the source directory `app/src/main/java/io/github/rpncalc/` if it collides with an
   existing app. Check with a search on f-droid.org first.
-- The author name and email in `fdroiddata/io.github.rpncalc.yml` are already set to `bob_bobson` / `bob@bob.com`; change them there if you want something else (the email is public in the listing).
+- The author name and email in `fdroiddata/io.github.rpncalc.yml` are already set to `bob_bobson` / the address on your GitLab account; change them there if you want something else (the email is public in the listing).
 
 ## 2. Publish the source on GitHub
 
