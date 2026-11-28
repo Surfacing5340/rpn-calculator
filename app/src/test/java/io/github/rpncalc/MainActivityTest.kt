@@ -16,6 +16,7 @@
  */
 package io.github.rpncalc
 
+import android.content.res.Configuration
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -162,26 +163,26 @@ class MainActivityTest {
     }
 
 
-    /**
-     * The display must claim the space the old Y/Z/T readout occupied, leaving the keypad
-     * (which has weight 1) at its original key height rather than letting the keys grow.
-     */
     @Test
     @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
-    fun displayPanelGrowsButKeysKeepTheirSize() {
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        controller.visible()
+    fun rotationRebuildsTheLayout() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup().visible()
         val a = controller.get()
 
-        val pxPerDp = a.resources.displayMetrics.density
-        val displayHeightDp = a.findViewById<View>(R.id.display).height / pxPerDp
-        val keyHeightDp = a.key("7").height / pxPerDp
+        val portraitKey = a.key("7").width
+        val enterBefore = a.key("ENTER").width
 
-        // The panel now occupies the space the Y/Z/T readout used to take.
-        assertEquals(52f, displayHeightDp, 1f)
-        // 104.67dp is the key height measured from the 1.0.0 build on this same
-        // 411x891dp screen, i.e. the keys must be back to exactly their original size.
-        assertEquals(104.67f, keyHeightDp, 0.5f)
+        val landscape = Configuration(a.resources.configuration).apply {
+            orientation = Configuration.ORIENTATION_LANDSCAPE
+        }
+        controller.configurationChange(landscape)
+        controller.visible() // runs a layout pass on the rebuilt view tree
+
+        // The key block is rebuilt narrow, with ENTER getting relatively wider than a key.
+        val landscapeKey = a.key("7").width
+        assertTrue("portrait=$portraitKey landscape=$landscapeKey", landscapeKey < portraitKey)
+        assertTrue(a.key("ENTER").width > a.key("7").width)
+        assertTrue(enterBefore > 0)
     }
 
     @Test

@@ -1,0 +1,4 @@
+1.0.3
+
+Portrait: CLx and LSTx swapped places; the two function rows at the top and the bottom row are now half height.
+Landscape: new arrangement - function keys in a panel on the left, digits and operators in a narrow, taller block on the right, ENTER at two thirds width with CLx beside it.

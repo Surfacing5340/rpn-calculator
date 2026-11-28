@@ -19,6 +19,7 @@ package io.github.rpncalc
 import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
@@ -108,31 +109,114 @@ class MainActivity : Activity() {
 
         root.addView(screen, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
+        addKeypad(root)
+        return root
+    }
+
+    private fun isLandscape(): Boolean =
+        resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    private fun addKeypad(root: LinearLayout) {
+        val keypad = if (isLandscape()) buildLandscapeKeypad() else buildPortraitKeypad()
+        root.addView(keypad, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    }
+
+    private fun cellParams(rowSpec: GridLayout.Spec, colSpec: GridLayout.Spec) =
+        GridLayout.LayoutParams(rowSpec, colSpec).apply {
+            width = 0
+            height = 0
+            setMargins(dp(3f), dp(3f), dp(3f), dp(3f))
+        }
+
+    /** Five columns, seven rows; the first two and the last row are half height. */
+    private fun buildPortraitKeypad(): View {
         val grid = GridLayout(this).apply {
             columnCount = 5
             rowCount = KEY_ROWS.size
             setPadding(0, dp(6f), 0, 0)
         }
-
         KEY_ROWS.forEachIndexed { rowIndex, row ->
             row.forEachIndexed { colIndex, key ->
-                val b = makeButton(key)
-                val colSpec = GridLayout.spec(colIndex, 1, 1f)
-                val rowSpec = GridLayout.spec(rowIndex, key.rowSpan, 1f)
-                grid.addView(b, GridLayout.LayoutParams(rowSpec, colSpec).apply {
-                    width = 0
-                    height = 0
-                    setMargins(dp(3f), dp(3f), dp(3f), dp(3f))
-                })
+                val rowWeight = PORTRAIT_ROW_WEIGHTS
+                    .copyOfRange(rowIndex, rowIndex + key.rowSpan).sum()
+                grid.addView(
+                    makeButton(key),
+                    cellParams(
+                        GridLayout.spec(rowIndex, key.rowSpan, rowWeight),
+                        GridLayout.spec(colIndex, 1, 1f)
+                    )
+                )
             }
         }
-
-        root.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-        return root
+        return grid
     }
 
-    private fun makeButton(key: Key): Button = Button(this).apply {
+    /**
+     * Landscape: a function panel on the left (three columns, five rows) and the key block
+     * on the right (four columns of digits, then ENTER at 2/3 of a column width with CLx
+     * immediately to its right). Columns are half the width they have in portrait, and the
+     * four rows replace seven, so each key ends up roughly twice as tall.
+     */
+    private fun buildLandscapeKeypad(): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(6f), 0, 0)
+        }
+
+        val functions = GridLayout(this).apply {
+            columnCount = 3
+            rowCount = LANDSCAPE_FUNCTIONS.size
+        }
+        LANDSCAPE_FUNCTIONS.forEachIndexed { r, keys ->
+            keys.forEachIndexed { c, key ->
+                functions.addView(
+                    makeButton(key, centered = true),
+                    cellParams(GridLayout.spec(r, 1, 1f), GridLayout.spec(c, 1, 1f))
+                )
+            }
+        }
+        row.addView(functions, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, LANDSCAPE_FUNCTION_WEIGHT))
+
+        val main = GridLayout(this).apply {
+            columnCount = 6
+            rowCount = 4
+        }
+        LANDSCAPE_MAIN.forEachIndexed { r, keys ->
+            keys.forEachIndexed { c, key ->
+                main.addView(
+                    makeButton(key, centered = true),
+                    cellParams(
+                        GridLayout.spec(r, 1, 1f),
+                        GridLayout.spec(c, 1, LANDSCAPE_COLUMN_WEIGHTS[c])
+                    )
+                )
+            }
+        }
+        // ENTER keeps its three-row height and takes 2/3 of a column; CLx sits beside it.
+        main.addView(
+            makeButton(keyFor(Action.ENTER), centered = true),
+            cellParams(
+                GridLayout.spec(0, 3, 3f),
+                GridLayout.spec(4, 1, ENTER_COLUMN_WEIGHT)
+            )
+        )
+        main.addView(
+            makeButton(keyFor(Action.CLX), centered = true),
+            cellParams(
+                GridLayout.spec(0, 3, 3f),
+                GridLayout.spec(5, 1, 1f)
+            )
+        )
+        row.addView(main, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, LANDSCAPE_MAIN_WEIGHT))
+        return row
+    }
+
+    private fun keyFor(action: Action, digit: Int = -1): Key =
+        KEY_ROWS.flatten().first { it.action == action && it.digit == digit }
+
+    private fun makeButton(key: Key, centered: Boolean = false): Button = Button(this).apply {
         text = key.label
+        if (centered) gravity = Gravity.CENTER
         isAllCaps = false
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         textSize = key.textSize
@@ -220,6 +304,14 @@ class MainActivity : Activity() {
         tvFlags.visibility = if (line == null) View.INVISIBLE else View.VISIBLE
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val root = buildUi()
+        setContentView(root)
+        applyInsets(root)
+        refresh()
+    }
+
     // ------------------------------------------------------------------ state
 
     override fun onPause() {
@@ -264,7 +356,7 @@ class MainActivity : Activity() {
             Key("RCL", Action.RECALL, color = "#243444", description = "Recall"),
             Key("x⇄y", Action.SWAP, color = "#243444", description = "Swap X and Y"),
             Key("R↓", Action.ROLL_DOWN, color = "#243444", description = "Roll stack down"),
-            Key("CLx", Action.CLX, color = "#3A2A2A", description = "Clear X")
+            Key("LSTx", Action.LAST_X, color = "#243444", textSize = 14f, description = "Last X")
         ),
         listOf(
             Key("√x", Action.SQRT, color = "#2A3A46"),
@@ -297,7 +389,7 @@ class MainActivity : Activity() {
             Key(".", Action.DECIMAL, textSize = 22f),
             Key("CHS", Action.CHS, color = "#2A3A46", description = "Change sign"),
             Key("+", Action.ADD, color = "#1F4E6B", textSize = 24f),
-            Key("LSTx", Action.LAST_X, color = "#243444", textSize = 14f, description = "Last X")
+            Key("CLx", Action.CLX, color = "#3A2A2A", description = "Clear X")
         ),
         listOf(
             Key("n", Action.TVM_N, color = "#4A3A66", textSize = 20f, description = "Number of periods"),
@@ -305,6 +397,39 @@ class MainActivity : Activity() {
             Key("PV", Action.TVM_PV, color = "#4A3A66", textSize = 18f, description = "Present value"),
             Key("PMT", Action.TVM_PMT, color = "#4A3A66", textSize = 18f, description = "Payment"),
             Key("FV", Action.TVM_FV, color = "#4A3A66", textSize = 18f, description = "Future value")
+        )
+    )
+
+    /** Portrait row weights: the two function rows and the bottom row are half height. */
+    private val PORTRAIT_ROW_WEIGHTS = floatArrayOf(0.5f, 0.5f, 1f, 1f, 1f, 1f, 0.5f)
+
+    /**
+     * Landscape column weights, in half-portrait-column units: four digit columns of 1,
+     * ENTER at 2/3 of a full column (1.333) and CLx at 1.
+     */
+    private val LANDSCAPE_COLUMN_WEIGHTS = floatArrayOf(1f, 1f, 1f, 1f, 1.3333f, 1f)
+    private val ENTER_COLUMN_WEIGHT = 1.3333f
+
+    /** Left panel 3.667 units for three columns, key block 6.333 units. */
+    private val LANDSCAPE_FUNCTION_WEIGHT = 3.6667f
+    private val LANDSCAPE_MAIN_WEIGHT = 6.3333f
+
+    /** Everything that is not a digit or an operator: rows 1-2 plus the TVM row. */
+    private val LANDSCAPE_FUNCTIONS: List<List<Key>> = listOf(
+        listOf(Action.STORE, Action.RECALL, Action.SWAP),
+        listOf(Action.ROLL_DOWN, Action.LAST_X, Action.SQRT),
+        listOf(Action.RECIPROCAL, Action.POWER, Action.PERCENT),
+        listOf(Action.DELTA_PERCENT, Action.TVM_N, Action.TVM_I),
+        listOf(Action.TVM_PV, Action.TVM_PMT, Action.TVM_FV)
+    ).map { actions -> actions.map { keyFor(it) } }
+
+    /** The four numeric/operator rows; ENTER and CLx are added separately. */
+    private val LANDSCAPE_MAIN: List<List<Key>> = listOf(
+        listOf(7, 8, 9).map { keyFor(Action.DIGIT, it) } + keyFor(Action.DIVIDE),
+        listOf(4, 5, 6).map { keyFor(Action.DIGIT, it) } + keyFor(Action.MULTIPLY),
+        listOf(1, 2, 3).map { keyFor(Action.DIGIT, it) } + keyFor(Action.SUBTRACT),
+        listOf(0).map { keyFor(Action.DIGIT, it) } + listOf(
+            keyFor(Action.DECIMAL), keyFor(Action.CHS), keyFor(Action.ADD)
         )
     )
 
